@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-bs-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chatmo — Sign in</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent: #2563eb;
+      --light-bg: #f8f9fb;
+      --dark-bg: #0d1117;
+      --light-text: #000;
+      --dark-text: #fff;
+      --light-muted: #6b7280;
+      --dark-muted: #9ca3af;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background-color: var(--light-bg);
+      color: var(--light-text);
+      transition: background 0.3s, color 0.3s;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background-color: var(--dark-bg);
+        color: var(--dark-text);
+      }
+      .form-control {
+        background-color: #1c2128;
+        color: #fff;
+      }
+      .form-control:disabled {
+        background-color: #2d333b;
+      }
+    }
+
+    .brand {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .form-control {
+      border-radius: 0.6rem !important;
+      padding: 0.75rem .75rem;
+      height: 45px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: black !important;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.06) !important;
+    }
+
+    .form-control:disabled {
+      background-color: #f1f3f5;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      height: 44px;
+    }
+
+    .btn-primary:hover {
+      background-color: #1e4fd8;
+    }
+
+    .btn-outline {
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 999px;
+      font-weight: 600;
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--accent);
+      color: white;
+    }
+
+    .skeleton {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .skeleton .bar {
+      height: 45px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(245,245,245,0.9), rgba(255,255,255,0.6));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.03);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    #content {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .invalid-feedback {
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .create-btn-container {
+      position: fixed;
+      bottom: 24px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 0 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">Chatmo</div>
+
+  <!-- Skeleton Loader -->
+  <div id="skeleton" class="skeleton" aria-hidden="true">
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+  </div>
+
+  <!-- Auth Form -->
+  <div id="content" style="display:none;">
+    <form id="authForm" novalidate>
+      <div class="form-floating mb-2">
+        <input type="email" id="email" class="form-control" placeholder="name@example.com" autocomplete="email" />
+        <label for="email">Email address</label>
+        <div id="emailError" class="invalid-feedback"></div>
+      </div>
+
+      <div class="form-floating mb-2">
+        <input type="password" id="password" class="form-control" placeholder="Password" autocomplete="current-password" />
+        <label for="password">Password</label>
+        <div id="passwordError" class="invalid-feedback"></div>
+      </div>
+
+      <div class="d-grid gap-2 mb-3">
+        <button id="primaryBtn" class="btn btn-primary btn-lg" type="button">Login</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="create-btn-container">
+    <button id="toggleBtn" class="btn btn-outline">Create new account</button>
+  </div>
+
+  <!-- Firebase Auth -->
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZeKOp52YARhw7kn9KaVqkxSdm-pVFdkM",
+      authDomain: "app-chatmo.firebaseapp.com",
+      projectId: "app-chatmo"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const skeleton = document.getElementById('skeleton');
+    const content = document.getElementById('content');
+    const emailEl = document.getElementById('email');
+    const passwordEl = document.getElementById('password');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const primaryBtn = document.getElementById('primaryBtn');
+    const toggleBtn = document.getElementById('toggleBtn');
+
+    let mode = 'login';
+
+    function setMode(m) {
+      mode = m;
+      primaryBtn.textContent = mode === 'login' ? 'Login' : 'Create account';
+      toggleBtn.textContent = mode === 'login' ? 'Create new account' : 'Already have an account? Log in';
+      clearErrors();
+    }
+
+    function showFieldError(field, message) {
+      field.classList.add('is-invalid');
+      const feedback = field.nextElementSibling.nextElementSibling;
+      feedback.textContent = message;
+    }
+
+    function clearErrors() {
+      [emailEl, passwordEl].forEach(el => el.classList.remove('is-invalid'));
+      emailError.textContent = '';
+      passwordError.textContent = '';
+    }
+
+    function setInputsDisabled(disabled) {
+      emailEl.disabled = disabled;
+      passwordEl.disabled = disabled;
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        skeleton.style.display = 'none';
+        content.style.display = 'block';
+      }, 1500);
+    });
+
+    [emailEl, passwordEl].forEach(input => input.addEventListener('input', clearErrors));
+
+    async function sendIdTokenToHost(user) {
+      const token = await user.getIdToken();
+      if (window.AuthChannel?.postMessage) window.AuthChannel.postMessage(token);
+      else if (window.flutter_inappwebview?.callHandler) window.flutter_inappwebview.callHandler('onAuthToken', token);
+      else window.postMessage(JSON.stringify({ type: 'AUTH_TOKEN', token }), '*');
+    }
+
+    primaryBtn.addEventListener('click', async () => {
+      clearErrors();
+      const email = emailEl.value.trim();
+      const password = passwordEl.value.trim();
+
+      if (!email) return showFieldError(emailEl, 'Email is required');
+      if (!password) return showFieldError(passwordEl, 'Password is required');
+
+      setInputsDisabled(true);
+      primaryBtn.disabled = true;
+      primaryBtn.textContent = mode === 'login' ? 'Logging in…' : 'Creating…';
+
+      try {
+        let userCred;
+        if (mode === 'login') {
+          userCred = await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          userCred = await createUserWithEmailAndPassword(auth, email, password);
+        }
+        await sendIdTokenToHost(userCred.user);
+      } catch (err) {
+        const msg = err.message || '';
+        if (msg.includes('invalid-email')) showFieldError(emailEl, 'Invalid email address');
+        else if (msg.includes('wrong-password')) showFieldError(passwordEl, 'Incorrect password');
+        else if (msg.includes('user-not-found')) showFieldError(emailEl, 'No account found');
+        else if (msg.includes('email-already-in-use')) showFieldError(emailEl, 'Email already in use');
+        else showFieldError(emailEl, 'Authentication failed');
+      } finally {
+        setInputsDisabled(false);
+        primaryBtn.disabled = false;
+        primaryBtn.textContent = mode === 'login' ? 'Login' : 'Create account';
+      }
+    });
+
+    toggleBtn.addEventListener('click', () => setMode(mode === 'login' ? 'signup' : 'login'));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) sendIdTokenToHost(user);
+    });
+
+    setMode('login');
+  </script>
+</body>
+</html>
